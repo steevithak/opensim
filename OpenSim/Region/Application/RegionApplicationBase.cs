@@ -54,6 +54,9 @@ namespace OpenSim
         protected ISimulationDataService m_simulationDataService;
         protected IEstateDataService m_estateDataService;
 
+//debug:steve - kestrel decl
+protected KestrelTestServer m_kestrelTestServer;
+
         public SceneManager SceneManager { get; protected set; }
         public NetworkServersInfo NetServersInfo { get { return m_networkServersInfo; } }
         public ISimulationDataService SimulationDataService { get { return m_simulationDataService; } }
@@ -101,6 +104,11 @@ namespace OpenSim
             MainServer.UnSecureInstance = server;
 
             MainServer.Instance = m_httpServer;
+
+//debug:steve - kestrel test startup
+m_kestrelTestServer = new KestrelTestServer("http://127.0.0.1:9876");
+m_kestrelTestServer.Start();
+
 
             // "OOB" Server
             if (m_networkServersInfo.ssl_listener)

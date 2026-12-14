@@ -940,6 +940,13 @@ namespace OpenSim
 
             try
             {
+//debug:steve - kestrel shutdown
+if (m_kestrelTestServer != null)
+    {
+    m_kestrelTestServer.DisposeAsync().AsTask().GetAwaiter().GetResult();
+    m_kestrelTestServer = null;
+}
+
                 SceneManager.Close();
 
                 foreach (IApplicationPlugin plugin in m_plugins)
