@@ -1,0 +1,54 @@
+name: Build and Publish Doxygen Docs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 0' # Weekly on Sundays at 04:00 UTC
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout doc-test branch
+        uses: actions/checkout@v7
+        with:
+          ref: doc-test
+
+      - name: Install Doxygen and Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen graphviz
+
+      - name: Generate HTML and SVG docs
+        working-directory: doc
+        run: |
+          rm -rf html
+          doxygen doxygen.conf
+
+      - name: Remove .map and .md5 files and add .nojekyll
+        run: |
+          find doc/html -type f \( -name '*.map' -o -name '*.md5' \) -delete
+          touch doc/html/.nojekyll
+          test -f doc/html/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: doc/html
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+
+        uses: actions/deploy-pages@v4
